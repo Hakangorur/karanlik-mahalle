@@ -1,0 +1,12 @@
+Bedenler, giysiler, saç, ayakkabı ve ten dokuları: MakeHuman (makehumancommunity.org), CC0 1.0
+Yüzey fotoğrafları (asphalt_02, brick_pavement_03, clay_roof_tiles, blue_plaster_weathered): Poly Haven, CC0 1.0
+Hareketler: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+Müzik: bu proje için hesaplanarak üretildi (muzik.py).
+
+28 Aralik 2026, yeni surum: ortulu araba, klima, cop torbasi, cop kovasi, elektrik panosu, beton engel, kepenk ve tugla cephe Poly Haven modellerinden (polyhaven.com, CC0) sadelestirildi. Yapanlar: MP, Monsta3D, Benny Weimer, GurJas Studios, James Ray Cock, Amal Kumar. Sivali apartman pencereleri ve kapilar bu proje icin cizildi (uretim/istanbul.py).
+Model sadelestirme: meshoptimizer (MIT), yalniz hazirlikta kullanildi.
+
+28 Aralık 2026 ekleri
+Eşya (Poly Haven, CC0): plastic_monobloc_chair_01 (Kuutti Siitonen), barrel_03 (Serhii Khromov), cardboard_box_01 (Rahul Chaudhary), plastic_crate_02 (Fabi_G).
+Bedenler, giysiler, saç, ten (beden_*.jpg, iskelet.bin): MakeHuman, CC0. Hareketler: mocap.cs.cmu.edu, NSF EIA-0196217.
+Fizik: cannon-es 0.20.0, MIT, metni cannon-LISANS.txt dosyasında.

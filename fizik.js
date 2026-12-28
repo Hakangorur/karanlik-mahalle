@@ -1,0 +1,45 @@
+// Fizik: sokaktaki eşya gerçekten devrilir ve yuvarlanır (cannon-es), ipteki çamaşır rüzgârda uçuşur (Verlet). Yalnız koşucunun yakınındakiler hesaplanır.
+const Fizik = (() => {
+  const T = THREE, C = CANNON, YER = .12;
+  // Eşya türleri: kütle, çarpışma kutusu yarı boyları ya da silindir
+  const TUR = { torba: [3, [.21, .2, .19]], cop: [6, [.27, .42, .24]], koli: [1.2, [.19, .16, .25]], kasa: [1.6, [.25, .12, .2]], sandalye: [2.4, [.27, .42, .27]], varil: [16, [.29, .465], 1] };
+  function kur(esya) {
+    const w = new C.World({ gravity: new C.Vec3(0, -9.8, 0) }); w.allowSleep = true; w.solver.iterations = 8; w.defaultContactMaterial.friction = .5; w.defaultContactMaterial.restitution = .18; w.broadphase = new C.SAPBroadphase(w);
+    const yer = new C.Body({ type: C.Body.STATIC, shape: new C.Plane() }); yer.quaternion.setFromEuler(-Math.PI / 2, 0, 0); yer.position.y = YER; w.addBody(yer);
+    const govde = (n) => Array.from({ length: n }, () => { const b = new C.Body({ type: C.Body.KINEMATIC, mass: 0 }); b.addShape(new C.Sphere(.3), new C.Vec3(0, .3, 0)); b.addShape(new C.Sphere(.3), new C.Vec3(0, .85, 0)); b.addShape(new C.Sphere(.26), new C.Vec3(0, 1.35, 0)); b.position.set(0, -50, 0); w.addBody(b); return b; });
+    const insan = govde(10), araba = Array.from({ length: 10 }, () => { const b = new C.Body({ type: C.Body.STATIC, shape: new C.Box(new C.Vec3(.86, .7, 2.1)) }); b.position.y = -50; w.addBody(b); return b; });
+    let liste = [], yakin = [], S = 0; const d = { carpan: null, n: 0 };
+    d.ver = (l) => { S = 0; for (const q of liste) if (q.b) { w.removeBody(q.b); q.b = null; } liste = l.map(([tur, x, y, z, rot, boy = 1, r = 0, m = 0]) => ({ tur, x, y, z, boy, r, m, q: [0, Math.sin(rot / 2), 0, Math.cos(rot / 2)], b: null })); };
+    const uyandir = (q) => { const [kg, o, sil] = TUR[q.tur], b = new C.Body({ mass: kg, sleepSpeedLimit: .25, sleepTimeLimit: .6, linearDamping: .12, angularDamping: .25 }); const h = (sil ? o[1] : o[1]) * q.boy; b.addShape(sil ? new C.Cylinder(o[0] * q.boy, o[0] * q.boy, o[1] * 2 * q.boy, 12) : new C.Box(new C.Vec3(...o.map((v) => v * q.boy)))); q.h = h; const u = new C.Quaternion(...q.q), m = u.vmult(new C.Vec3(0, h, 0)); b.position.set(q.x + m.x, q.y + m.y, q.z + m.z); b.quaternion.copy(u); b.addEventListener('collide', (e) => { const i = insan.indexOf(e.body), v = Math.abs(e.contact.getImpactVelocityAlongNormal()); if (v > .5) d.carpan?.(q, i, v); }); w.addBody(b); b.sleep(); q.b = b; };
+    // kisiler: [{x,z,vx,vz}] ilk sıradaki koşucu; arabalar: [x,_,z,dönüş]
+    d.adim = (dt, X, Z, kisiler, arabalar) => {
+      if ((S -= dt) < 0) { S = .5; yakin = liste.filter((q) => (q.x - X) ** 2 + (q.z - Z) ** 2 < 5600); for (const q of liste) { const u = Math.hypot(q.x - X, q.z - Z); if (u < 24 && !q.b) uyandir(q); else if (u > 32 && q.b) { w.removeBody(q.b); q.b = null; } } const y = arabalar.slice(0, 10); araba.forEach((b, i) => { const q = y[i]; if (q) { b.position.set(q[0], YER + .7, q[2]); b.quaternion.setFromEuler(0, q[3], 0); } else b.position.set(0, -50, 0); b.aabbNeedsUpdate = true; }); }
+      insan.forEach((b, i) => { const k = kisiler[i]; if (!k) { b.position.set(0, -50, 0); b.velocity.set(0, 0, 0); return; } const sic = Math.hypot(b.position.x - k.x, b.position.z - k.z) > 3 || b.position.y < -1; b.velocity.set(sic ? 0 : (k.x - b.position.x) / Math.max(dt, .008), 0, sic ? 0 : (k.z - b.position.z) / Math.max(dt, .008)); if (sic) b.position.set(k.x, YER, k.z); for (const q of yakin) if (q.b?.sleepState === 2 && Math.hypot(q.x - k.x, q.z - k.z) < .9) q.b.wakeUp(); });
+      w.step(1 / 60, dt, 4); insan.forEach((b, i) => { const k = kisiler[i]; if (k) b.position.set(k.x, YER, k.z); });
+      for (const q of yakin) if (q.b && q.b.sleepState !== 2) { const p = q.b.position, u = q.b.quaternion, m = u.vmult(new C.Vec3(0, -q.h, 0)); q.x = p.x + m.x; q.y = p.y + m.y; q.z = p.z + m.z; q.q = [u.x, u.y, u.z, u.w]; }
+    };
+    d.ciz = (X, Z, R) => { const g = {}; for (const k in TUR) g[k] = []; for (const q of yakin) if ((q.x - X) ** 2 + (q.z - Z) ** 2 < R * R) g[q.tur].push(q); d.n = 0; for (const k in TUR) { esya[k].koy(g[k]); d.n += g[k].length; } };
+    d.it = (x, z, v, r = 2.4) => { for (const q of liste) if (q.b) { const dx = q.x - x, dz = q.z - z, u = Math.hypot(dx, dz); if (u < r) { q.b.wakeUp(); q.b.applyImpulse(new C.Vec3(dx / u * v * q.b.mass, v * .5 * q.b.mass, dz / u * v * q.b.mass), new C.Vec3(0, .15, 0)); } } };
+    d.liste = () => liste; return d;
+  }
+
+  /* ---------- Çamaşır ipi: iki bina arasında, her parça 7x8 noktalı kumaş ---------- */
+  function camasir(malzeme, ruzgar) {
+    const EN = 7, BO = 8, AD = 10, N = EN * BO, g = new T.BufferGeometry(), P = new Float32Array(AD * N * 3), R = new Float32Array(AD * N * 3), U = new Float32Array(AD * N * 2), ix = []; for (let a = 0; a < AD; a++) for (let j = 0; j < BO; j++) for (let i = 0; i < EN; i++) { const k = a * N + j * EN + i; U[k * 2] = i / (EN - 1); U[k * 2 + 1] = j / (BO - 1); if (i && j) ix.push(k, k - 1, k - EN, k - 1, k - EN - 1, k - EN); }
+    g.setAttribute('position', new T.BufferAttribute(P, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('renk', new T.BufferAttribute(R, 3)); g.setAttribute('duv', new T.BufferAttribute(U, 2)); g.setAttribute('yon', new T.BufferAttribute(new Float32Array(P.length), 3).setUsage(T.DynamicDrawUsage)); g.setIndex(ix); const e = new T.Mesh(g, malzeme); e.frustumCulled = false;
+    const ipG = new T.BufferGeometry(), IP = new Float32Array(6 * 24 * 3); ipG.setAttribute('position', new T.BufferAttribute(IP, 3)); const ip = new T.LineSegments(ipG, new T.LineBasicMaterial({ color: 0x0a0b0c })); ip.frustumCulled = false; e.add(ip);
+    const RENK = [[.46, .44, .41], [.34, .045, .035], [.05, .10, .19], [.30, .24, .15], [.36, .38, .40], [.07, .13, .11], [.24, .15, .17]]; let hat = [], par = Array(AD).fill(null), S = 0, zam = 0, kal = 0;
+    const ipte = (h, t) => { const s = 4 * t * (1 - t); return [h.a[0] + (h.b[0] - h.a[0]) * t, h.y - .45 * s, h.a[1] + (h.b[1] - h.a[1]) * t]; };
+    function yeni(h, no, i) { const L = h.L, en = [.75, .95, .6][no % 3], bo = [1.0, .85, 1.25][(no + h.no) % 3], t0 = .16 + no * .17, dt = en / L, p = new Float32Array(N * 3), pin = []; for (let y = 0; y < BO; y++) for (let x = 0; x < EN; x++) { const q = ipte(h, t0 + dt * .86 * x / (EN - 1)); if (!y && x % 2) q[1] -= .035; p[(y * EN + x) * 3] = q[0]; p[(y * EN + x) * 3 + 1] = q[1] - y / (BO - 1) * bo; p[(y * EN + x) * 3 + 2] = q[2]; if (!y) pin.push(...q); } const r = RENK[(no * 3 + h.no * 5) % RENK.length]; for (let k = 0; k < N; k++) R.set(r, (i * N + k) * 3); g.attributes.renk.needsUpdate = true; return { h, no, p, o: p.slice(), pin, dx: en / (EN - 1), dy: bo / (BO - 1), nx: (h.b[1] - h.a[1]) / L, nz: -(h.b[0] - h.a[0]) / L }; }
+    return { e, ver(l) { hat = l; par.fill(null); S = 0; P.fill(0); }, sayi: () => par.filter(Boolean).length,
+      adim(dt, X, Z) {
+        if ((S -= dt) < 0) { S = .7; const y = hat.map((h) => [Math.hypot((h.a[0] + h.b[0]) / 2 - X, (h.a[1] + h.b[1]) / 2 - Z), h]).filter((q) => q[0] < 60).sort((a, b) => a[0] - b[0]).slice(0, 3).map((q) => q[1]), is = y.flatMap((h) => [0, 1, 2, 3].slice(0, h.kac).map((no) => [h, no])).slice(0, AD); par = par.map((p) => p && is.some(([h, no]) => p.h === h && p.no === no) ? p : null); for (const [h, no] of is) if (!par.some((p) => p?.h === h && p.no === no)) { const i = par.indexOf(null); if (i >= 0) par[i] = yeni(h, no, i); }
+          IP.fill(0); y.forEach((h, k) => { for (let i = 0; i < 24; i++) IP.set([...ipte(h, i / 24), ...ipte(h, (i + 1) / 24)], (k * 24 + i) * 6 % IP.length); }); ipG.attributes.position.needsUpdate = true; }
+        kal = Math.min(kal + dt, .06); while (kal >= 1 / 60) { kal -= 1 / 60; zam += 1 / 60; for (const c of par) if (c) { const { p, o } = c; const [wx, wz] = ruzgar(p[0], p[2], zam); for (let k = 0; k < N; k++) { const i = k * 3, y = (k / EN | 0) / (BO - 1), t = Math.sin(zam * 5.1 + k * .37 + c.no) * .35 + .8, f = (wx * c.nx + wz * c.nz) * t * y; const a = [f * c.nx + wx * .08, -9.8 * .75, f * c.nz + wz * .08]; for (let j = 0; j < 3; j++) { const v = (p[i + j] - o[i + j]) * .975; o[i + j] = p[i + j]; p[i + j] += v + a[j] / 3600; } }
+            const cek = (a, b, u) => { const x = p[b * 3] - p[a * 3], y = p[b * 3 + 1] - p[a * 3 + 1], w = p[b * 3 + 2] - p[a * 3 + 2], l = Math.hypot(x, y, w) || .001, f = (l - u) / l / 2; p[a * 3] += x * f; p[a * 3 + 1] += y * f; p[a * 3 + 2] += w * f; p[b * 3] -= x * f; p[b * 3 + 1] -= y * f; p[b * 3 + 2] -= w * f; }, dg = Math.hypot(c.dx, c.dy);
+            for (let t = 0; t < 6; t++) { for (let y = 0; y < BO; y++) for (let x = 0; x < EN; x++) { const k = y * EN + x; if (x) cek(k - 1, k, c.dx); if (y) { cek(k - EN, k, c.dy); if (x) { cek(k - EN - 1, k, dg); cek(k - EN, k - 1, dg); } } } p.set(c.pin, 0); } } }
+        par.forEach((c, i) => c ? P.set(c.p, i * N * 3) : P.fill(0, i * N * 3, (i + 1) * N * 3)); g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.attributes.yon.array.set(g.attributes.normal.array); g.attributes.yon.needsUpdate = true;
+      } };
+  }
+  return { kur, camasir, TUR };
+})();
