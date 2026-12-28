@@ -15,10 +15,15 @@ function SesKur(o) {
     const kat = [[36.71, 73.42], [110, 146.83], [174.61, 220], [233.08, 277.18], [440, 466.16]].map((l, i) => { const g = c.createGain(); g.gain.value = 0; g.connect(tit); for (const f of l) for (const d of [-6, 5]) { const q = c.createOscillator(), h = c.createGain(); q.type = i ? 'sawtooth' : 'triangle'; q.frequency.value = f; q.detune.value = d + i; h.gain.value = [.30, .10, .075, .055, .022][i]; q.connect(h).connect(g); q.start(); } return g; });
     return (t, kovala, z = c.currentTime) => { const v = Math.min(1, t * (.8 + .2 * kovala)); top.gain.setTargetAtTime(.04 + .34 * v, z, 2.2); sz.frequency.setTargetAtTime(200 + 1500 * v * v, z, 2.6); lfo.frequency.setTargetAtTime(.8 + 4.4 * v, z, 3); der.gain.setTargetAtTime(.02 + .16 * v, z, 3); kat.forEach((g, i) => g.gain.setTargetAtTime(Math.max(0, Math.min(1, v * 5.2 - i * .95 + (i ? 0 : .5))), z, 2 + i * .4)); };
   }
+  // Varil ateşi yaklaştıkça duyulur; arada bir uzaktan gıcırtı ya da (gece) baykuş gelir. İkisi de kısık ve yumuşak başlar
+  const uzakS = {}; let uzakT = 25;
   return { gerilim,
+    ates(u, yan, gun) { if (!c) return; const b = o.basladi(), z = c.currentTime, v = Math.max(0, 1 - u / 22); k.ates?.g.gain.setTargetAtTime(b ? v * v * .42 : 0, z, .8); k.ates?.p?.pan.setTargetAtTime(sikis(yan, -1, 1) * .7, z, .4);
+      if (b && acik && z > uzakT) { uzakT = z + 38 + Math.random() * 50; const q = uzakS[gun < .3 && Math.random() < .4 ? 'baykus' : 'gicirti']; if (!q || c.state !== 'running') return; const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner?.(); s.buffer = q; s.playbackRate.value = .85 + Math.random() * .2; g.gain.value = .09; s.connect(g); p ? (p.pan.value = Math.random() * 1.6 - .8, g.connect(p).connect(orta)) : g.connect(orta); s.start(); } },
     async ac() {
       const A = window.AudioContext || window.webkitAudioContext; if (!A || c) return; c = new A(); c.resume(); ana = c.createGain(); orta = c.createGain(); const sik = c.createDynamicsCompressor(); sik.threshold.value = -14; sik.ratio.value = 5; orta.connect(ana); ana.connect(sik).connect(c.destination); hava(); ger = gerilim(c, orta);
       for (const ad of ['ugultu', 'nefes', 'kalp']) try { const r = cal(await al(`korku_${ad}.mp3`), 0, ad === 'nefes'); r.s.start(); k[ad] = r; } catch {}
+      try { const b = await al('ses_ates.mp3'), r = cal(b, 0, true); r.s.loopStart = .1; r.s.loopEnd = 20.1; r.s.start(0, .1); k.ates = r; for (const ad of ['gicirti', 'baykus']) uzakS[ad] = await al(`ses_${ad}.mp3`); } catch {}
       try { const iki = await Promise.all(['zemin', 'tempo'].map((ad) => al(`muzik_${ad}.mp3`))), t = c.currentTime + .1; iki.forEach((b, i) => { const r = cal(b, 0); r.s.loopStart = .05; r.s.loopEnd = 40.05; r.s.start(t, .05); k[i ? 'tempo' : 'zemin'] = r; }); } catch {}
     },
     ayar(d, y, dalga = 0) { // d: en yakın zombi (m), y: hangi yanda, dalga: kovalıyorlar mı

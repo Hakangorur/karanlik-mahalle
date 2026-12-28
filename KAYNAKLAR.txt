@@ -27,3 +27,8 @@ YAZILIM VE YAZI TİPİ
 three.js 0.158 (MIT): three-LISANS.txt
 cannon-es 0.20.0 (MIT): cannon-LISANS.txt
 Barlow, Barlow Condensed (SIL OFL 1.1): LISANS.txt
+
+28 Aralık 2026 akşam ekleri
+Gökyüzü ışığı ve bulutlar (gok_gece.jpg, gok_gun.jpg): Poly Haven HDRI kloppenheim_07_puresky ve kloofendal_48d_partly_cloudy_puresky, CC0. Küçültüldü.
+Araba, taksi ve simit arabası (arac.bin): bu proje için sand3d (Sandflow-ai, Apache-2.0) ile kodla modellendi; sand3d'nin kendisi pakette yoktur.
+Ateş, uzak gıcırtı ve baykuş (ses_*.mp3): earshot (Leonxlnx, MIT) ile üretildi; kaynağı kamu malı kayıtlardır.
