@@ -177,7 +177,7 @@ function rotaYaz() {
 const isikYak = (k, an) => { k.temiz = true; k.yanik.fill(1); k.acik = k.n; isaretle(yolT, k.bas, k.n * 6, 1, an); if (k.lamN) isaretle(lamA, k.lam, k.lamN, 0, an); };
 // Baştan sona geçilen yaya yolu ile hedef gösterilen düz yol tur istemeden aydınlanır
 function yolYak(k) { if (k.temiz) return; acik.y.add(anahtar(...yer(k, k.boy / 2))); isikYak(k, U.uZ.value + .1); for (const z of zom) if (z.var && z.k === k) z.sonuyor = true; kaydet(); }
-function yolBitti() { const f = hedef; for (const k of f.k) yolYak(k); haber(`${yolYaz(f.k.reduce((t, k) => t + k.boy, 0))} yol aydınlandı`, 3200); Ses.aydinlik(); Cihaz.titre(60); oranYaz(); hedefSec(); kucukCiz(); }
+function yolBitti() { const f = hedef; for (const k of f.k) yolYak(k); haber(`${yolYaz(f.k.reduce((t, k) => t + k.boy, 0))} yol aydınlandı`, 3200); Ses.aydinlik(); Ses.komut('yol'); Cihaz.titre(60); oranYaz(); hedefSec(); kucukCiz(); }
 const neredeyse = (f) => { const u = kalanBoy(f); return u > 0 && u <= 12 && f.alan > 600 && f.k.reduce((t, k) => t + k.boy, 0) > 120; };
 function kapat(sessiz) { // Aydınlanmış sokakların çevirdiği adaları bulur: dışarıdan karanlık sokaktan geçerek ulaşılamayanlar
   // Köşede kalan birkaç metre (GPS köşeyi keser, kesişmede minik kenarlar olur) turu açık bırakmasın
@@ -196,7 +196,7 @@ function temizle(yeni, sessiz) {
   gun.tur += yeni.length; prog.tur += yeni.length; planKaydet();
   let gitti = 0; for (const z of zom) if (z.var && z.k.temiz && !z.sonuyor) { z.sonuyor = true; gitti++; }
   { const b = yeni.reduce((a, f) => f.alan > a.alan ? f : a); kM = b.m; kutla = 3.6; }
-  haber(`${ev} bina aydınlandı` + (gitti ? `, ${gitti} zombi dağıldı` : ''), 3200); Ses.aydinlik(); Cihaz.titre(60);
+  haber(`${ev} bina aydınlandı` + (gitti ? `, ${gitti} zombi dağıldı` : ''), 3200); Ses.aydinlik(); Ses.komut('tur'); Cihaz.titre(60);
   oranYaz(); hedefSec(); kucukCiz();
 }
 function oranYaz() { // hiç düşmeyen sayılar; harita kişiyle kaydığı için yüzde düşüyordu
@@ -214,7 +214,7 @@ function sayac(dt) { { const [A, B] = ben().klip; sen.kar = sikis((sen.hiz - 1.8
 function ilerlet(dt) { // dt, ekran kapalıyken geçen dakikalar da olabilir
   gun.sn += dt; if (serbest) return; const once = adimNo; sure += dt; if (SIRA()[0] === 'Hafif koş') gun.kos += Math.min(dt, SIRA()[1] - sure + dt);
   while (sure >= dizi[adimNo][1]) { sure -= dizi[adimNo][1]; if (adimNo === dizi.length - 1) { sure = 0; return bitir(); } adimNo++; if (dizi[adimNo][0] === 'Hafif koş') gun.kos += Math.min(sure, dizi[adimNo][1]); }
-  if (adimNo === once) return; const [ad] = SIRA(), k = ad === 'Hafif koş'; haber(k ? 'Şimdi hafif koş' : adimNo === dizi.length - 1 ? 'Son bölüm: yürüyerek soğu' : prog.yuru ? 'Rahat temponda yürü' : 'Şimdi yürü, soluklan', 4000); Ses.ton(k);
+  if (adimNo === once) return; const [ad] = SIRA(), k = ad === 'Hafif koş'; haber(k ? 'Şimdi hafif koş' : adimNo === dizi.length - 1 ? 'Son bölüm: yavaşça yürü' : prog.yuru ? 'Rahat temponda yürü' : 'Şimdi yürü, soluklan', 4000); Ses.ton(k); Ses.komut(k ? 'kos' : adimNo === dizi.length - 1 ? 'sogu' : prog.yuru ? 'rahat' : 'yuru');
 }
 /* ---------- Bitiş ---------- */
 const oturumYaz = () => { prog.oturum = serbest ? null : { an: Date.now(), adimNo, sure, gun: { ...gun, sokak: [...new Set(gun.sokak)] } }; planKaydet(); };
@@ -226,7 +226,7 @@ function bitir() {
   $('bAcik').textContent = [gun.tur && `${gun.tur} tur kapattın`, gun.yeni && `${yolYaz(gun.yeni * 5)} yeni yol aydınlattın`, olay.ozet()].filter(Boolean).join(', ') || 'Aydınlık sokaklarında yürüdün';
   $('bTop').textContent = `Şimdiye kadar: ${prog.tur ? prog.tur + ' tur, ' : ''}${yolYaz(prog.yol)} yürüyüş ve koşu`;
   $('bSira').textContent = `Sıradaki: ${planAdi()}. ${planYazi()}.`; $('bDin').hidden = prog.yuru;
-  $('buyuk').hidden = true; $('bitis').hidden = false; duraklat = true; haritaTazele(); Ses.aydinlik();
+  $('buyuk').hidden = true; $('bitis').hidden = false; duraklat = true; haritaTazele(); Ses.aydinlik(); Ses.komut('bitti');
 }
 
 /* ---------- Canlı konum: her ölçüm en olası sokağa oturtulur, koşucu oraya sokaktan gider ---------- */
@@ -304,7 +304,7 @@ const olay = Olay.kur({ kenar: () => kenar, sen: () => sen, konum: () => [X, Z],
     if (q.tur === 'pano') for (const l of binaAda) for (const [a, b, x, z] of l) if (Math.hypot(x - q.x, z - q.z) < 45) for (let j = a; j < b; j++) if (binaA.array[j * 2] > U.uZ.value) { binaA.array[j * 2] = U.uZ.value + Math.hypot(x - q.x, z - q.z) / 30; binaA.needsUpdate = true; }
     if (q.tur === 'pano') esya.olay.ver([]); oranYaz(); } });
 // Harita kayınca etkin olay kaybolmaz: aynı yer yeni haritada bulunur
-let olayM = null; function olaySur() { const q = olay.su, e = olayM; olay.su = null; olayM = null; if (!q || !e) return; const x = e[0] - H.cx, z = e[1] - H.cy, y = enYakinYol(x, z, 14); if (!y) return; Object.assign(q, { x, z, k: y.k, s: y.s, u: 0 }); olay.su = q; isaret.geometry.attributes.position.setXYZ(0, x, Olay.TUR[q.tur].yuk, z); isaret.geometry.attributes.position.needsUpdate = true; olayM = e; if (q.tur === 'pano') esya.olay.ver([[x, .12, z, 0, 1.15, 0, 0, 0]]); if (q.tur === 'konuk') { const o = zom[0]; Object.assign(o, { k: y.k, s: y.s, var: true, konuk: true, av: false, sonuyor: false, x, z, dur: 0 }); q.z0 = o; } }
+let yakS = 40, olayM = null; function olaySur() { const q = olay.su, e = olayM; olay.su = null; olayM = null; if (!q || !e) return; const x = e[0] - H.cx, z = e[1] - H.cy, y = enYakinYol(x, z, 14); if (!y) return; Object.assign(q, { x, z, k: y.k, s: y.s, u: 0 }); olay.su = q; isaret.geometry.attributes.position.setXYZ(0, x, Olay.TUR[q.tur].yuk, z); isaret.geometry.attributes.position.needsUpdate = true; olayM = e; if (q.tur === 'pano') esya.olay.ver([[x, .12, z, 0, 1.15, 0, 0, 0]]); if (q.tur === 'konuk') { const o = zom[0]; Object.assign(o, { k: y.k, s: y.s, var: true, konuk: true, av: false, sonuyor: false, x, z, dur: 0 }); q.z0 = o; } }
 const isaretci = () => { if (isaret.visible && !olay.su) isaret.visible = false; };
 
 const Ses = SesKur({ basladi: () => basladi, kos: () => SIRA()[0] === 'Hafif koş' });
@@ -335,7 +335,7 @@ const birak = (e) => { if (!par.delete(e.pointerId)) return; if (par.size < 2) c
 sah.addEventListener('pointerup', birak); sah.addEventListener('pointercancel', birak); addEventListener('contextmenu', (e) => e.preventDefault());
 sah.addEventListener('wheel', (e) => { e.preventDefault(); kamera.y = sikis(kamera.y * Math.exp(e.deltaY * .001), .7, 6); kamera.son = performance.now(); }, { passive: false });
 const donBana = () => { kamera.x = kamera.z = kamera.a = 0; kamera.hedef = 1; kamera.son = -1e9; }; $('bana').onclick = donBana; $('kus').onclick = () => { kamera.hedef = kamera.y > 1.6 ? 1 : 3; };
-$('ses').onclick = () => { const a = Ses.degis(); $('ses').textContent = a ? 'Ses açık' : 'Ses kapalı'; $('ses').setAttribute('aria-pressed', a); };
+$('ses').onclick = () => { const a = Ses.degis(); $('ses').textContent = ['Ses açık', 'Konuşma kapalı', 'Ses kapalı'][a]; $('ses').setAttribute('aria-pressed', a < 2); };
 let duraklat = false; // harita ya da bitiş ekranı açıkken yalnız çizim durur, konum ve süre işler
 function haritaTazele() { if (!H) return; const c = $('bitis').hidden ? $('tam') : $('bTam'), b = Math.round(c.clientWidth * Math.min(2, devicePixelRatio)); if (c.width !== b) c.width = c.height = b; haritaCiz(c.getContext('2d'), b, true); }
 $('mini').onclick = () => { if (!H) return; duraklat = true; $('buyuk').hidden = false; $('bit').hidden = serbest; haritaTazele(); $('ozet').textContent = $('oran').textContent + '. Mavi ok sensin' + (hedef ? hedef.yol ? ', beyaz çizgi aydınlatacağın yol.' : ', beyaz çizgi sıradaki tur.' : '.'); };
@@ -347,7 +347,7 @@ async function basla() {
   soyle(''); $('basla').disabled = true; Ses.ac(); const pu = pusulaAc(); $('basla').textContent = 'Konumun aranıyor'; const t = setTimeout(() => soyle('Konum gecikiyor. Açık havada ya da pencere önünde bekle.'), 9000);
   try { await konumAc(); await pu; for (let i = 0; i < 100 && (!H || K.kuruyor); i++) await new Promise((r) => setTimeout(r, 100));
     if (!H || !sen.k) throw new Error(K.durum === 'disarda' ? 'Oyun şimdilik yalnız İstanbul sokaklarında oynanıyor. Bulunduğun yer haritada yok. İstanbul’daysan bir sokağa yaklaşıp yeniden dene.' : 'Çevren hazırlanamadı, yeniden dene.');
-    soyle(''); basladi = true; $('giris').hidden = true; document.body.className = 'oyunda'; uyanik(); if (!surer) { prog.oturum = null; planKaydet(); } $('kus').hidden = false; haber(hedef ? 'Yürümeye başla, beyaz çizgiyi izle' : 'Yürümeye başla', 4500); sen.yon = Math.atan2(...yer(sen.k, sen.s).slice(2).reverse());
+    soyle(''); basladi = true; $('giris').hidden = true; document.body.className = 'oyunda'; uyanik(); if (!surer) { prog.oturum = null; planKaydet(); } $('kus').hidden = false; haber(hedef ? 'Yürümeye başla, beyaz çizgiyi izle' : 'Yürümeye başla', 4500); if (hedef) Ses.komut('basla'); yakS = 40; sen.yon = Math.atan2(...yer(sen.k, sen.s).slice(2).reverse());
   } catch (e) { soyle(e.message); $('basla').disabled = false; $('basla').textContent = 'Yeniden dene'; } finally { clearTimeout(t); }
 }
 $('basla').onclick = basla; if (Cihaz.kabuk) $('ekranN').textContent = 'Ekranı kilitleyebilirsin, koşun sürer.';
@@ -401,7 +401,7 @@ function adim(dt) {
   golgeler.setMatrixAt(N, mat.compose(v3.set(X, .14, Z), o4, new T.Vector3(.4 * buy, 1, .4 * buy))); golgeler.instanceMatrix.needsUpdate = true;
   const kor = basladi ? sikis((38 - Z0.enYakin) / 30, 0, 1) : 0; $('golge').style.opacity = (kor * (yatay ? .5 : .5 + .1 * Math.sin(U.uZ.value * 5))).toFixed(3);
   if (gecS > 0) { gecS -= dt; $('gecis').style.opacity = sikis(gecS / .4, 0, .85).toFixed(2); }
-  if ((hudS -= dt) < 0) { hudS = .12; { let a = 99, y = 0; for (const q of isiklar) if (q.t === 2) { const u = uzaklik(q.x, q.z); if (u < a) { a = u; y = ((q.z - Z) * Math.cos(sen.yon) - (q.x - X) * Math.sin(sen.yon)) / Math.max(u, 1); } } Ses.ates(a, y, U.uG.value); } Ses.ayar(basladi ? Z0.enYakin : 999, Z0.yan, Z0.dalga); const [ad, top] = SIRA(), kl = Math.ceil(top - sure); $('ad').textContent = ad; $('dolu').style.width = serbest ? 0 : sure / top * 100 + '%'; $('kalan').textContent = serbest ? yolYaz(gun.yol) + ' bugün' : sen.hiz < .4 ? 'Süre bekliyor' : kl > 90 ? Math.ceil(kl / 60) + ' dk' : kl + ' sn'; const ss = K.yolsuz ? 'Haritada yol yok' : sen.k.ad || (sen.k.tur === 8 ? 'Yaya yolu' : 'Adsız sokak'); if ($('sokak').textContent !== ss) $('sokak').textContent = ss; $('konum').textContent = K.durum === 'var' ? `Canlı konum, ±${Math.round(K.dogruluk)} m` : 'Konum zayıf, açık havada bekle'; { const q = basladi && olay.su; $('olayS').hidden = !q; if (q) $('olayS').textContent = `Yakında bir olay: ${Olay.TUR[q.tur].kisa} ${yolYaz(uzaklik(q.x, q.z))}`; } if ((etiketS -= .12) < 0) { etiketS = 1; etiketSec(); } const ro = hedef && !K.yolsuz, uzakta = ro && rota.u > 0; $('metre').textContent = !ro ? yolYaz(gun.yol) : uzakta ? yolYaz(rota.u) : Math.round(kalanBoy(hedef) / 5) * 5 + ' m'; $('hedefAlt').textContent = !ro ? 'bugün' : uzakta ? (hedef.yol ? 'karanlık yola' : 'sıradaki tura') : hedef.yol ? 'yolu aydınlatmaya' : 'turu kapatmaya'; $('ok').style.display = uzakta ? '' : 'none'; if (uzakta) $('ok').style.transform = `rotate(${(acFark(rota.yon, sen.yon) * 180 / Math.PI).toFixed(0)}deg)`;
+  if ((hudS -= dt) < 0) { hudS = .12; { let a = 99, y = 0; for (const q of isiklar) if (q.t === 2) { const u = uzaklik(q.x, q.z); if (u < a) { a = u; y = ((q.z - Z) * Math.cos(sen.yon) - (q.x - X) * Math.sin(sen.yon)) / Math.max(u, 1); } } Ses.ates(a, y, U.uG.value); } Ses.ayar(basladi ? Z0.enYakin : 999, Z0.yan, Z0.dalga); Ses.zombi(Z0.enYakin, Z0.yan, Z0.dalga); yakS -= .12; if (basladi && yakS < 0 && Z0.enYakin < 11) { yakS = 150; Ses.komut('yakin'); } const [ad, top] = SIRA(), kl = Math.ceil(top - sure); $('ad').textContent = ad; $('dolu').style.width = serbest ? 0 : sure / top * 100 + '%'; $('kalan').textContent = serbest ? yolYaz(gun.yol) + ' bugün' : sen.hiz < .4 ? 'Süre bekliyor' : kl > 90 ? Math.ceil(kl / 60) + ' dk' : kl + ' sn'; const ss = K.yolsuz ? 'Haritada yol yok' : sen.k.ad || (sen.k.tur === 8 ? 'Yaya yolu' : 'Adsız sokak'); if ($('sokak').textContent !== ss) $('sokak').textContent = ss; $('konum').textContent = K.durum === 'var' ? `Canlı konum, ±${Math.round(K.dogruluk)} m` : 'Konum zayıf, açık havada bekle'; { const q = basladi && olay.su; $('olayS').hidden = !q; if (q) $('olayS').textContent = `Yakında bir olay: ${Olay.TUR[q.tur].kisa} ${yolYaz(uzaklik(q.x, q.z))}`; } if ((etiketS -= .12) < 0) { etiketS = 1; etiketSec(); } const ro = hedef && !K.yolsuz, uzakta = ro && rota.u > 0; $('metre').textContent = !ro ? yolYaz(gun.yol) : uzakta ? yolYaz(rota.u) : Math.round(kalanBoy(hedef) / 5) * 5 + ' m'; $('hedefAlt').textContent = !ro ? 'bugün' : uzakta ? (hedef.yol ? 'karanlık yola' : 'sıradaki tura') : hedef.yol ? 'yolu aydınlatmaya' : 'turu kapatmaya'; $('ok').style.display = uzakta ? '' : 'none'; if (uzakta) $('ok').style.transform = `rotate(${(acFark(rota.yon, sen.yon) * 180 / Math.PI).toFixed(0)}deg)`;
     if (basladi && (oturumYaz.s = (oturumYaz.s || 0) + 1) % 25 === 0) { rotaYaz(); if (duraklat) haritaTazele(); if (oturumYaz.s % 75 === 0) oturumYaz(); } if (basladi) { kucukCiz.s = (kucukCiz.s || 0) + 1; if (kucukCiz.s % 10 === 0) kucukCiz(); } kucuk(); }
   etiketCiz();
 }
