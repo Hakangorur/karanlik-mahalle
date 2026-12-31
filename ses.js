@@ -45,6 +45,6 @@ function SesKur(o) {
     },
     aydinlik() { [196, 246.9, 293.7, 392].forEach((f, i) => { osc(f, i * .14, 3.6, .07); osc(f * 2.003, i * .14 + .05, 2.4, .018, 'triangle'); }); },
     ton(kos) { osc(kos ? 392 : 294, 0, 1, .09); osc(kos ? 523 : 220, .22, 1.2, .09); }, haber() { osc(329.6, 0, 1.6, .05); osc(440, .3, 2, .045); },
-    degis() { kip = (kip + 1) % 3; if (ana) ana.gain.setTargetAtTime(kip < 2 ? 1 : 0, c.currentTime, .1); return kip; }, durum: () => Object.fromEntries(Object.entries(k).map(([a, v]) => [a, +v.g.gain.value.toFixed(3)])), dur(d) { if (c) d ? c.suspend() : c.resume(); },
+    kip: () => kip, degis() { kip = (kip + 1) % 3; if (c && ana) ana.gain.setTargetAtTime(kip < 2 ? 1 : 0, c.currentTime, .1); return kip; }, durum: () => Object.fromEntries(Object.entries(k).map(([a, v]) => [a, +v.g.gain.value.toFixed(3)])), dur(d) { if (c) d ? c.suspend() : c.resume(); },
   };
 }

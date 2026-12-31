@@ -1,29 +1,33 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><title>Karanlık mahalle</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="stil.css"></head><body>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1413"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="stil.css?v=7"></head><body>
 <canvas id="sahne" aria-label="Çevrenin üç boyutlu canlı haritası"></canvas>
 <div id="adlar" aria-hidden="true"></div><div id="golge"></div>
-<header><div><h2 id="sokak"></h2><p id="oran">Çevren karanlıkta</p><p id="konum"></p><p id="olayS" hidden></p></div>
-<button id="ses" aria-pressed="true">Ses açık</button></header>
+<header><div><div id="hedef"><b><svg id="ok" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l7 17-7-4-7 4z"/></svg><span id="metre"></span></b><span id="hedefAlt"></span></div><h2 id="sokak"></h2><p id="olayS" hidden></p><p id="konum" hidden></p><span id="oran" hidden></span></div>
+<button id="mini" aria-label="Haritayı aç"><canvas id="kucuk" width="192" height="192"></canvas></button></header>
 <p id="haber" role="status"></p>
-<button id="kus" hidden>Kuş bakışı</button><button id="bana" hidden>Bana dön</button>
-<footer><div id="tempo"><b id="ad">Yürü</b><span id="kalan"></span><i><u id="dolu"></u></i></div>
-<div id="hedef"><b><svg id="ok" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l7 17-7-4-7 4z"/></svg><span id="metre"></span></b><span id="hedefAlt"></span></div>
-<button id="mini" aria-label="Çevrenin haritasını aç"><canvas id="kucuk" width="192" height="192"></canvas></button></footer>
+<button id="bana" hidden>Bana dön</button><button id="kus" hidden><svg id="kusI" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 3l-5 5M12 3l5 5" class="c"/></svg><span id="kusY">Yukarıdan</span></button>
+<footer><div id="tempo"><div id="serit" aria-hidden="true"></div><b id="ad">Yürü</b><b id="kalan"></b><span id="sonra"></span></div><button id="mola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span>Duraklat</span></button></footer>
 <div id="gecis"></div>
-<section id="buyuk" hidden><canvas id="tam"></canvas><p id="ozet"></p><div class="kisi dar" role="group" aria-label="Kişini seç"><button data-kisi="kadin"><img src="kisi_kadin.jpg" alt="">Kadın</button><button data-kisi="erkek"><img src="kisi_erkek.jpg" alt="">Erkek</button></div><button id="kapat">Koşuya dön</button><button id="bit">Koşuyu bitir</button></section>
+<section id="buyuk" hidden><canvas id="tam" aria-label="Çevrenin haritası"></canvas><ul id="renkler"><li class="sen">Sen</li><li class="son">Aydınlattığın</li><li class="sira" id="rSira">Sıradaki yol</li><li class="ol" id="rOlay">Olay</li></ul><p id="ozet"></p><button id="kapat" class="ana">Haritayı kapat</button></section>
+<section id="yaprak" class="yaprak" hidden role="dialog" aria-modal="true" aria-labelledby="yBas"><div><h1 id="yBas" tabindex="-1"></h1><p id="yYazi"></p>
+<div id="yMola"><button id="devam" class="ana">Devam et</button></div>
+<div id="yPlan"><div id="yPlanS"></div><div class="iki"><button id="pGeri">Önceki hafta</button><button id="pIleri">Sonraki hafta</button></div><div class="secim" role="group" aria-label="Koşu türü"><button id="pKos">Yürü ve koş</button><button id="pYuru">Yalnız yürü</button></div></div>
+<div id="yAyar"><h2>Ses</h2><div class="secim" role="group" aria-label="Ses"><button data-ses="0">Hepsi</button><button data-ses="1">Sözsüz</button><button data-ses="2">Kapalı</button></div><h2>Kişin</h2><div class="kisi" role="group" aria-label="Kişini seç"><button data-kisi="kadin"><img src="kisi_kadin.jpg" alt="">Kadın</button><button data-kisi="erkek"><img src="kisi_erkek.jpg" alt="">Erkek</button></div></div>
+<div id="yNasil"><h2>Nasıl oynanır</h2><p>Ekrandaki kişi sensin, sen yürüdükçe ilerler. Beyaz çizgiyi izle; bir adanın çevresini dolaşınca ışıklar yanar, zombiler dağılır. Zombiler koşu bölümünde yaklaşır, sana dokunamaz. Durmanın cezası yok.</p><small>Bina yükseklikleri uydurmadır. Binaların görünüşü ve arabalar da uydurmadır. Harita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> katkıcıları (ODbL), Overture Maps, Microsoft, Google, Esri. Hareketler: mocap.cs.cmu.edu, NSF EIA-0196217. Bedenler ve giysiler: MakeHuman. Yüzeyler ve eşya: Poly Haven. <a href="KAYNAKLAR.txt" target="_blank" rel="noopener">Bütün kaynaklar</a></small></div>
+<button id="bit">Koşuyu bitir</button><div id="yOnay"><button id="vazgec" class="ana">Koşuya devam et</button><button id="bitEvet">Evet, bitir</button></div><button id="yKapat">Tamam</button></div></section>
 <section id="bitis" hidden><div><h1 id="bBas"></h1><p id="bAcik"></p><canvas id="bTam" aria-label="Aydınlattığın yerlerin haritası"></canvas>
 <dl><div><dt>Yol</dt><dd id="bYol"></dd></div><div><dt>Süre</dt><dd id="bSn"></dd></div><div id="bKosK"><dt>Hafif koşu</dt><dd id="bKos"></dd></div></dl>
-<p id="bTop"></p><p id="bSira"></p><p id="bDin">Araya bir dinlenme günü koy. Ara versen de plan kaldığı yerde bekler.</p><button id="surdur">Haritaya dön</button></div></section>
-<section id="giris"><div><div id="kisiSor"><h1>Kiminle koşacaksın?</h1><p>Haritada seni bu kişi gösterir. Sonra değiştirebilirsin.</p></div><h1 id="gBas">Mahallen karanlıkta. Koşarak geri al.</h1>
-<p id="gYazi">Beyaz çizgiyi izle, adanın çevresini dolaş. Tur kapanınca ışıklar yanar, zombiler dağılır.</p>
-<p>Ekrandaki kişi sensin, sen yürüdükçe ilerler. Zombiler koşu bölümünde yaklaşır, sana dokunamaz. Durmanın cezası yok.</p><p><b class="yer">Şimdilik yalnız İstanbul’da oynanır.</b> Karşıya geçerken ekrana bakma. Göğsün ağrır ya da başın dönerse bırak.</p>
-<div class="kisi " role="group" aria-label="Kişini seç"><button data-kisi="kadin"><img src="kisi_kadin.jpg" alt="">Kadın</button><button data-kisi="erkek"><img src="kisi_erkek.jpg" alt="">Erkek</button></div>
-<div id="plan"><b id="pAdi"></b><p id="pYazi"></p><div><button id="pGeri">Kolaylaştır</button><button id="pIleri">İlerlet</button><button id="pYuru" aria-pressed="false">Yalnız yürü</button></div></div>
+<p id="bTop"></p><p id="bSira"></p><p id="bDin">Araya bir dinlenme günü koy. Ara versen de plan kaldığı yerde bekler.</p><button id="anaya" class="ana">Ana ekrana dön</button><button id="surdur">Yürümeye devam et</button></div></section>
+<section id="giris"><div><div id="kisiSor"><h1>Kiminle koşacaksın?</h1><p>Seni bu kişi gösterir. Sonra Ayarlar’dan değiştirebilirsin.</p></div><h1 id="gBas">Mahallen karanlıkta. Koşarak geri al.</h1>
+<p id="gYazi">Yürü, beyaz çizgiyi izle. Tur kapanınca ışıklar yanar, zombiler dağılır.</p>
+<div class="kisi" role="group" aria-label="Kişini seç"><button data-kisi="kadin"><img src="kisi_kadin.jpg" alt="">Kadın</button><button data-kisi="erkek"><img src="kisi_erkek.jpg" alt="">Erkek</button></div>
+<div id="plan"><b id="pAdi"></b><div id="pSerit" aria-hidden="true"></div><p id="pYazi"></p></div>
+<p class="uy">Karşıya geçerken ekrana bakma. Göğsün ağrır ya da başın dönerse bırak. <b class="yer">Şimdilik yalnız İstanbul’da.</b></p>
 <p id="uyari" role="alert" hidden></p>
-<button id="basla" disabled>Harita açılıyor</button><button id="bastan" hidden>Baştan başla</button>
-<small>Konumun bu telefondan çıkmaz. <span id="ekranN">Ekran açık kalmalı.</span> Bina yükseklikleri uydurmadır. Binaların görünüşü ve arabalar da uydurmadır. Harita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> katkıcıları (ODbL), Overture Maps, Microsoft, Google, Esri. Hareketler: mocap.cs.cmu.edu, NSF EIA-0196217. Bedenler ve giysiler: MakeHuman. Yüzeyler ve eşya: Poly Haven. <a href="KAYNAKLAR.txt" target="_blank" rel="noopener">Bütün kaynaklar</a></small></div></section>
-<script src="kontrol.js"></script><script src="three.min.js"></script><script src="semt.js"></script><script src="cannon.min.js"></script><script src="gorsel.js"></script><script src="iskelet.js"></script><script src="fizik.js"></script><script src="perde.js"></script><script src="cihaz.js"></script><script src="ses.js"></script><script src="zombi.js"></script><script src="olay.js"></script><script src="esle.js"></script><script src="oyun.js"></script></body></html>
+<div id="alt"><button id="basla" class="ana" disabled>Harita açılıyor</button><button id="bastan" hidden>Baştan başla</button><div class="iki"><button id="planAc">Planı değiştir</button><button id="ayarAc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3" class="c"/><circle cx="15" cy="6" r="2" class="c"/><circle cx="9" cy="12" r="2" class="c"/><circle cx="15" cy="18" r="2" class="c"/></svg>Ayarlar</button></div>
+<small>Konumun bu telefondan çıkmaz. <span id="ekranN">Ekran açık kalmalı.</span> Harita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> katkıcıları</small></div></div></section>
+<script src="kontrol.js"></script><script src="three.min.js"></script><script src="semt.js"></script><script src="cannon.min.js"></script><script src="gorsel.js"></script><script src="iskelet.js"></script><script src="fizik.js"></script><script src="perde.js"></script><script src="cihaz.js"></script><script src="ses.js?v=7"></script><script src="zombi.js"></script><script src="olay.js"></script><script src="esle.js"></script><script src="oyun.js?v=7"></script></body></html>
