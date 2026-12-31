@@ -37,6 +37,7 @@ const Perde = (() => {
     const bas = (m, h, a, w, y) => { dort.material = m; un.a.value = a; un.p.value.set(1 / w, 1 / y); ciz.setRenderTarget(h); ciz.render(sh, kk); };
     const ayna = new T.PerspectiveCamera(), a3 = new T.Vector3(), b3 = new T.Vector3(), kay = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
     return {
+      malzeme: [ele, in_, cik, ks, hm, son],
       boyla(w, h) { ana.setSize(w, h); kose.setSize(w >> 1, h >> 1); hz.setSize(w >> 1, h >> 1); ks.uniforms.p.value.set(1 / w, 1 / h); son.uniforms.px.value.set(1 / w, 1 / h); let x = w, y = h; kat.forEach((k) => { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); k.setSize(x, y); }); const q = Math.min(1, 460 / h); yan.setSize(Math.round(w * q), Math.round(h * q)); },
       kose(v) { son.uniforms.kv.value = v ? 1 : 0; },
       huzme(v, h) { U.uHac.value = son.uniforms.hv.value = v ? 1 : 0; son.uniforms.hb.value = h; },

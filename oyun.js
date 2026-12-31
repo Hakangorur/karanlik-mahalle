@@ -2,6 +2,7 @@
 // Ekrandaki kişi yürüyen oyuncunun kendisidir; parmakla yönetilmez, parmak yalnızca haritaya bakmaya yarar. x doğu, z güney, birim metre.
 (async () => {
 const $ = (id) => document.getElementById(id), T = THREE, SESSIZ = 1e6;
+document.addEventListener('touchstart', () => {}, { passive: true }); // iPhone düğmenin basılı hâlini ancak böyle gösterir
 const rnd = (a = 1, b = 0) => b + Math.random() * (a - b), sikis = (v, a, b) => Math.max(a, Math.min(b, v)), acFark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const GEN = { 3: 13, 4: 11, 5: 9.5, 6: 7.5, 7: 5.5, 8: 3.2 };
 const sureYaz = (s) => s < 60 ? s + ' sn' : (s / 60).toLocaleString('tr', { maximumFractionDigits: 1 }) + ' dk', yolYaz = (m) => m < 995 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toLocaleString('tr', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km';
@@ -413,6 +414,13 @@ let gunS = 0; const azalt = (v) => { for (const k of [...KISI, esya.ortulu, esya
 let kL = [], kIlk = 0, kIyi = 0, kCik = 0; const kaliteAyar = (y) => { kalite = y; kL = []; piksel(); boyla(); }, olcKalite = (ms, an) => { kIlk ||= an; if (an - kIlk < 5000 || ms > 120) return; kL.push(ms); if (kL.length < 75) return; const o = kL.sort((a, b) => a - b)[45]; kL = []; if (o > 24 && kalite < KALITE.length - 1) { kIyi = 0; kaliteAyar(kalite + 1); } else if (o < 18 && kalite && kCik < 1 && ++kIyi > 18) { kCik++; kIyi = 0; kaliteAyar(kalite - 1); } };
 let son = 0; function dongu(z) { if (!window.__elle) requestAnimationFrame(dongu); if (basladi) olcKalite(z - son, z); const dt = Math.min(.05, (z - son) / 1000 || 0); son = z; if (H) { adim(dt); if (!duraklat) cizdir(); } }
 window.__dene = { esya, sicra, hedefSec, bitir, ilerlet, haritaTazele, yer: (x, z) => { isinla(x, z); hedefSec(); }, har: () => harita, adim, ciz: cizdir, kam, Ses, temizle, bilgi: () => ciz.info.render, U, konumGeldi, isikAyar, kamera, K, sen, E, al: () => ({ X, Z, H, kenar, ada, hedef, zom, olay, Z0, enYakin: Z0.enYakin, adimNo, sure, kom, dizi, gun, prog, serbest, rota, isiklar, fizik, camasir }), kaliteAyar, cizer: ciz }; // yalnız otomatik deneme için
+// Açılış hazırlığı: gölgelendirici programları ve resimler, giriş ekranı okunurken birer birer ekran kartına verilir; yoksa hepsi "başla" anına yığılır. Hata olursa oyun eskisi gibi, ilk çizimde hazırlar
+const hazirlik = (async () => {
+  const kos_ = ciz.extensions.has('KHR_parallel_shader_compile'), bosG = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([0, 0, 0], 3)), ara = () => new Promise((r) => setTimeout(r, 4)), gor = new Set(), resim = new Set(), bek = [];
+  const parca = []; sahne.traverse((e) => { if (e.material) parca.push(e); }); for (const k of ['bos', 'ada', 'park', 'su', 'yol', 'bina', 'tel', 'lamba']) parca.push(new T.Mesh(bosG, M[k]())); for (const m of perde.malzeme) parca.push(new T.Mesh(bosG, m));
+  for (const e of parca) for (const m of [e.material].flat()) { if (gor.has(m)) continue; gor.add(m); if (kos_) bek.push(ciz.compileAsync(e, kam, sahne)); else ciz.compile(e, kam, sahne); for (const t of [m.map, ...Object.values(m.uniforms || {}).map((u) => u.value)].flat()) if (t?.isTexture && !t.isRenderTargetTexture && !t.isDepthTexture && t.image) resim.add(t); await ara(); }
+  await Promise.all(bek); for (const t of resim) { ciz.initTexture(t); await ara(); }
+})().catch((e) => console.warn('hazırlık', e.message)); window.__dene.hazirlik = hazirlik;
 harita = await Semt.ac((o) => { $('basla').textContent = `Harita iniyor, %${Math.round(o * 100)}`; });
 $('basla').disabled = false; $('basla').textContent = surer ? 'Kaldığım yerden sür' : 'Konumumla başla'; requestAnimationFrame(dongu);
 })().catch((e) => { document.getElementById('basla').textContent = 'Açılamadı'; const u = document.getElementById('uyari'); u.hidden = false; u.textContent = 'Bu yazının görüntüsünü gönder: ' + e.message; });
